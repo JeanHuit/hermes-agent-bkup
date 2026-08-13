@@ -30,8 +30,12 @@ else
 fi
 
 echo "==> Sending heartbeat"
-curl -s -X POST "$TASKHUB/agents/$AGENT_NAME/heartbeat" | \
-  python3 -m json.tool 2>/dev/null || echo "    Heartbeat sent"
+curl -s -X POST "$TASKHUB/agents/$AGENT_NAME/heartbeat" > /tmp/taskhub_hb.json
+if python3 -m json.tool /tmp/taskhub_hb.json 2>/dev/null; then
+  echo "    Heartbeat OK"
+else
+  cat /tmp/taskhub_hb.json
+fi
 
 echo "==> Verifying status"
 AGENT_INFO=$(curl -s "$TASKHUB/agents/")
